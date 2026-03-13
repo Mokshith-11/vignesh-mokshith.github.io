@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon.in</title>
+<link href="https://fonts.googleapis.com/css2?family=Ember:wght@400;700&family=Amazon+Ember:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amazon-dark: #131921;
+    --amazon-nav: #232f3e;
+    --amazon-orange: #FF9900;
+    --amazon-orange-hover: #fa8900;
+    --amazon-yellow: #febd69;
+    --amazon-yellow-hover: #f3a847;
+    --amazon-blue: #007185;
+    --amazon-blue-hover: #c7511f;
+    --amazon-red: #B12704;
+    --bg: #EAEDED;
+    --white: #ffffff;
+    --text: #0F1111;
+    --muted: #565959;
+    --border: #ddd;
+    --star: #FF9900;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  a { text-decoration: none; color: inherit; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; }
+  ::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    background: var(--amazon-dark); color: #fff;
+    display: flex; align-items: center; padding: 0 10px;
+    gap: 6px; height: 60px; position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo { padding: 6px 8px; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+  .nav-logo:hover { border-color: #fff; }
+  .logo-text { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.5px; line-height: 1; }
+  .logo-text span { color: var(--amazon-orange); }
+  .logo-in { font-size: 11px; color: var(--amazon-orange); font-weight: 700; }
+
+  .nav-deliver {
+    padding: 6px 8px; border: 1px solid transparent; border-radius: 3px;
+    cursor: pointer; min-width: 110px;
+  }
+  .nav-deliver:hover { border-color: #fff; }
+  .nav-deliver .line1 { font-size: 11px; color: #ccc; }
+  .nav-deliver .line2 { font-size: 13px; font-weight: 700; }
+
+  .nav-search { flex: 1; display: flex; height: 40px; border-radius: 6px; overflow: hidden; }
+  .search-category {
+    background: #f3f3f3; border: none; padding: 0 10px;
+    font-size: 12px; color: var(--text); cursor: pointer;
+    border-right: 1px solid #ccc; min-width: 60px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .nav-search input {
+    flex: 1; border: none; outline: none; padding: 0 12px;
+    font-size: 15px; background: #fff; color: var(--text);
+  }
+  .search-submit {
+    background: var(--amazon-orange); border: none; width: 46px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .search-submit:hover { background: var(--amazon-orange-hover); }
+  .search-submit svg { fill: var(--text); }
+
+  .nav-lang { padding: 6px 8px; border: 1px solid transparent; border-radius: 3px; cursor: pointer; display: flex; align-items: center; gap: 2px; }
+  .nav-lang:hover { border-color: #fff; }
+  .nav-lang img { width: 20px; height: 14px; }
+
+  .nav-account { padding: 6px 8px; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+  .nav-account:hover { border-color: #fff; }
+  .nav-account .line1 { font-size: 11px; color: #ccc; }
+  .nav-account .line2 { font-size: 13px; font-weight: 700; }
+
+  .nav-orders { padding: 6px 8px; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+  .nav-orders:hover { border-color: #fff; }
+  .nav-orders .line1 { font-size: 11px; }
+  .nav-orders .line2 { font-size: 13px; font-weight: 700; }
+
+  .nav-cart { padding: 6px 8px; border: 1px solid transparent; border-radius: 3px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .nav-cart:hover { border-color: #fff; }
+  .cart-count { color: var(--amazon-orange); font-size: 18px; font-weight: 700; }
+  .cart-label { font-size: 13px; font-weight: 700; }
+  .cart-icon { position: relative; }
+
+  /* ── SUBNAV ── */
+  .subnav {
+    background: var(--amazon-nav); color: #fff;
+    display: flex; align-items: center; padding: 0 10px;
+    height: 38px; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav-item {
+    padding: 6px 10px; font-size: 13px; font-weight: 400;
+    border: 1px solid transparent; border-radius: 3px; white-space: nowrap; cursor: pointer;
+  }
+  .subnav-item:hover { border-color: #fff; }
+  .subnav-item.bold { font-weight: 700; }
+  .subnav-item.prime { color: var(--amazon-yellow); }
+
+  /* ── HERO BANNER ── */
+  .hero-carousel { position: relative; overflow: hidden; height: 350px; background: #1a1a2e; }
+  .hero-slide { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #1a1a3e 0%, #0d2137 40%, #1a0d1a 100%);
+  }
+  .hero-content { position: relative; z-index: 1; display: flex; align-items: center; gap: 60px; padding: 40px 80px; width: 100%; }
+  .hero-left { flex: 1; }
+  .hero-badge {
+    background: var(--amazon-orange); color: var(--text);
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 3px;
+    display: inline-block; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .hero-title { font-size: 2.4rem; font-weight: 700; color: #fff; line-height: 1.1; margin-bottom: 12px; }
+  .hero-title span { color: var(--amazon-orange); }
+  .hero-desc { font-size: 15px; color: #aaa; margin-bottom: 24px; line-height: 1.6; max-width: 400px; }
+  .hero-cta {
+    background: var(--amazon-orange); color: var(--text);
+    padding: 12px 28px; border-radius: 4px; font-weight: 700;
+    font-size: 15px; cursor: pointer; border: none;
+    transition: background 0.15s; display: inline-block;
+  }
+  .hero-cta:hover { background: var(--amazon-orange-hover); }
+  .hero-price { font-size: 2.5rem; font-weight: 700; color: var(--amazon-orange); margin-bottom: 4px; }
+  .hero-price-sub { font-size: 12px; color: #aaa; }
+  .hero-visual { flex-shrink: 0; }
+  .hero-device {
+    width: 220px; height: 260px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; font-size: 70px;
+  }
+  .hero-device-label { font-size: 13px; color: #aaa; font-weight: 500; }
+  .hero-arrows {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px;
+  }
+  .hero-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: background 0.2s; }
+  .hero-dot.active { background: var(--amazon-orange); }
+
+  /* ── DEALS STRIP ── */
+  .deals-strip {
+    background: #fff; padding: 10px 16px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
+  }
+  .deals-strip::-webkit-scrollbar { display: none; }
+  .deal-badge {
+    background: var(--amazon-red); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 3px; white-space: nowrap; text-transform: uppercase;
+  }
+  .deal-timer { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .deal-timer strong { color: var(--amazon-red); }
+  .deal-item {
+    background: #f3f3f3; border-radius: 4px; padding: 4px 10px;
+    font-size: 12px; white-space: nowrap; cursor: pointer;
+  }
+  .deal-item:hover { background: #e5e5e5; }
+
+  /* ── MAIN CONTENT ── */
+  .main-content { max-width: 1500px; margin: 0 auto; padding: 16px; }
+
+  /* PRODUCT GRID */
+  .section { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title { font-size: 20px; font-weight: 700; }
+  .see-more {
+    color: var(--amazon-blue); font-size: 13px; cursor: pointer;
+  }
+  .see-more:hover { color: var(--amazon-blue-hover); text-decoration: underline; }
+
+  .product-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .product-card {
+    border: 1px solid transparent; border-radius: 4px; padding: 12px;
+    cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s;
+    display: flex; flex-direction: column;
+  }
+  .product-card:hover { border-color: var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+  .product-img {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    background: #f7f8f8; border-radius: 4px; margin-bottom: 10px;
+    font-size: 56px; overflow: hidden; position: relative;
+  }
+  .product-badge {
+    position: absolute; top: 6px; left: 6px;
+    background: var(--amazon-red); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 2px;
+  }
+  .product-name {
+    font-size: 13px; color: var(--text); line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin-bottom: 4px; flex: 1;
+  }
+  .stars { color: var(--star); font-size: 12px; margin-bottom: 2px; }
+  .star-count { color: var(--amazon-blue); font-size: 12px; }
+  .price-row { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+  .price-symbol { font-size: 12px; font-weight: 700; }
+  .price-main { font-size: 18px; font-weight: 700; }
+  .price-old { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+  .price-save { font-size: 12px; color: var(--amazon-red); }
+  .prime-badge {
+    display: flex; align-items: center; gap: 4px; margin-top: 4px;
+  }
+  .prime-logo { color: #00A8E0; font-weight: 700; font-size: 11px; font-style: italic; }
+  .free-delivery { font-size: 11px; color: var(--muted); }
+  .add-to-cart-btn {
+    background: var(--amazon-yellow); color: var(--text);
+    border: none; border-radius: 20px; padding: 6px 12px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    margin-top: 8px; width: 100%; transition: background 0.15s;
+  }
+  .add-to-cart-btn:hover { background: var(--amazon-yellow-hover); }
+
+  /* TOP ROW SECTIONS */
+  .top-sections { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+  .mini-section { background: #fff; border-radius: 4px; padding: 16px; }
+  .mini-section-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+  .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini-item { cursor: pointer; }
+  .mini-img {
+    width: 100%; aspect-ratio: 1; background: #f7f8f8; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; margin-bottom: 6px; transition: transform 0.2s;
+  }
+  .mini-item:hover .mini-img { transform: scale(1.05); }
+  .mini-label { font-size: 12px; color: var(--text); }
+  .mini-link { color: var(--amazon-blue); font-size: 12px; margin-top: 8px; display: block; cursor: pointer; }
+  .mini-link:hover { color: var(--amazon-blue-hover); text-decoration: underline; }
+
+  /* CART POPUP */
+  .cart-popup {
+    position: fixed; top: 64px; right: 10px; width: 320px;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 4px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 200; display: none;
+  }
+  .cart-popup.open { display: block; }
+  .cart-popup-header {
+    background: #dff2e0; padding: 12px 16px;
+    font-size: 14px; color: #007600; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cart-popup-item { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .cart-popup-img { width: 64px; height: 64px; background: #f7f8f8; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .cart-popup-info .name { font-size: 13px; margin-bottom: 4px; }
+  .cart-popup-info .price { font-size: 16px; font-weight: 700; }
+  .cart-popup-info .prime { color: #00A8E0; font-size: 12px; font-weight: 700; font-style: italic; }
+  .cart-popup-footer { padding: 12px 16px; }
+  .cart-total { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .checkout-btn {
+    background: var(--amazon-yellow); border: none; width: 100%;
+    padding: 9px; border-radius: 20px; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .checkout-btn:hover { background: var(--amazon-yellow-hover); }
+
+  /* FOOTER */
+  .footer-back-top {
+    background: #37475A; color: #fff; text-align: center;
+    padding: 14px; font-size: 14px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .footer-back-top:hover { background: #485769; }
+  .footer-main { background: var(--amazon-nav); color: #fff; padding: 32px 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .footer-col-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+  .footer-link { font-size: 13px; color: #ccc; margin-bottom: 8px; cursor: pointer; }
+  .footer-link:hover { text-decoration: underline; }
+  .footer-bottom { background: var(--amazon-dark); color: #ccc; text-align: center; padding: 16px; font-size: 12px; }
+  .footer-logo { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 16px; }
+  .footer-logo span { color: var(--amazon-orange); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .top-sections { grid-template-columns: repeat(2, 1fr); }
+    .product-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .hero-visual { display: none; }
+    .footer-main { grid-template-columns: repeat(2, 1fr); padding: 24px; }
+  }
+  @media (max-width: 600px) {
+    .topnav { padding: 0 6px; gap: 4px; }
+    .nav-deliver, .nav-lang { display: none; }
+    .top-sections { grid-template-columns: 1fr; }
+    .hero-content { padding: 24px; }
+    .hero-title { font-size: 1.6rem; }
+    .footer-main { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<header class="topnav">
+  <div class="nav-logo">
+    <div class="logo-text">amazon<span>.</span></div>
+    <div class="logo-in">.in</div>
+  </div>
+
+  <div class="nav-deliver">
+    <div class="line1">📍 Deliver to</div>
+    <div class="line2">Chennai 600041</div>
+  </div>
+
+  <div class="nav-search">
+    <button class="search-category">All ▾</button>
+    <input type="text" placeholder="Search Amazon.in" value="laptop under 50000">
+    <button class="search-submit">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-lang">🇮🇳 EN ▾</div>
+
+  <div class="nav-account">
+    <div class="line1">Hello, Vignesh</div>
+    <div class="line2">Account & Lists ▾</div>
+  </div>
+
+  <div class="nav-orders">
+    <div class="line1">Returns</div>
+    <div class="line2">& Orders</div>
+  </div>
+
+  <div class="nav-cart" onclick="toggleCart()">
+    <div class="cart-icon">
+      🛒 <span class="cart-count">3</span>
+    </div>
+    <div class="cart-label">Cart</div>
+  </div>
+</header>
+
+<!-- SUBNAV -->
+<nav class="subnav">
+  <div class="subnav-item bold">☰ All</div>
+  <div class="subnav-item prime">prime</div>
+  <div class="subnav-item">Today's Deals</div>
+  <div class="subnav-item">Customer Service</div>
+  <div class="subnav-item">Electronics</div>
+  <div class="subnav-item">Mobiles</div>
+  <div class="subnav-item">Computers</div>
+  <div class="subnav-item">Fashion</div>
+  <div class="subnav-item">Home & Kitchen</div>
+  <div class="subnav-item">Books</div>
+  <div class="subnav-item">Sports</div>
+  <div class="subnav-item">Toys</div>
+  <div class="subnav-item">Grocery</div>
+  <div class="subnav-item">Health</div>
+  <div class="subnav-item">New Releases</div>
+</nav>
+
+<!-- CART POPUP -->
+<div class="cart-popup" id="cartPopup">
+  <div class="cart-popup-header">✅ Added to Cart</div>
+  <div class="cart-popup-item">
+    <div class="cart-popup-img">💻</div>
+    <div class="cart-popup-info">
+      <div class="name">ASUS VivoBook 15 Intel Core i5</div>
+      <div class="price">₹45,990</div>
+      <div class="prime">prime FREE delivery</div>
+    </div>
+  </div>
+  <div class="cart-popup-item">
+    <div class="cart-popup-img">🎧</div>
+    <div class="cart-popup-info">
+      <div class="name">Sony WH-1000XM5 Headphones</div>
+      <div class="price">₹22,990</div>
+      <div class="prime">prime FREE delivery</div>
+    </div>
+  </div>
+  <div class="cart-popup-item">
+    <div class="cart-popup-img">📱</div>
+    <div class="cart-popup-info">
+      <div class="name">Samsung Galaxy S24 128GB</div>
+      <div class="price">₹54,999</div>
+      <div class="prime">prime FREE delivery</div>
+    </div>
+  </div>
+  <div class="cart-popup-footer">
+    <div class="cart-total">Subtotal (3 items): <strong>₹1,23,979</strong></div>
+    <button class="checkout-btn">Proceed to checkout</button>
+  </div>
+</div>
+
+<!-- HERO BANNER -->
+<div class="hero-carousel">
+  <div class="hero-slide">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="hero-badge">🔥 Limited Time Deal</div>
+        <div class="hero-title">Great Indian<br><span>Shopping Festival</span></div>
+        <div class="hero-desc">Upto 80% off on Electronics, Fashion, Home & More. Free delivery on all Prime orders.</div>
+        <button class="hero-cta">Shop Now →</button>
+      </div>
+      <div class="hero-left" style="text-align:right;">
+        <div class="hero-price">₹9,999</div>
+        <div class="hero-price-sub">Starting from • Free delivery</div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-device">
+          <div>📱</div>
+          <div class="hero-device-label">Samsung Galaxy S24</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-arrows">
+    <div class="hero-dot active"></div>
+    <div class="hero-dot"></div>
+    <div class="hero-dot"></div>
+    <div class="hero-dot"></div>
+  </div>
+</div>
+
+<!-- DEALS STRIP -->
+<div class="deals-strip">
+  <span class="deal-badge">⚡ Lightning Deals</span>
+  <span class="deal-timer">Ends in <strong>02:34:17</strong></span>
+  <span class="deal-item">Laptops up to 40% off</span>
+  <span class="deal-item">Smartphones from ₹7,999</span>
+  <span class="deal-item">Headphones up to 60% off</span>
+  <span class="deal-item">TVs from ₹12,499</span>
+  <span class="deal-item">Cameras up to 35% off</span>
+  <span class="deal-item">Smart Watches from ₹1,999</span>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+  <!-- MINI CATEGORY SECTIONS -->
+  <div class="top-sections">
+    <div class="mini-section">
+      <div class="mini-section-title">Electronics</div>
+      <div class="mini-grid">
+        <div class="mini-item"><div class="mini-img">💻</div><div class="mini-label">Laptops</div></div>
+        <div class="mini-item"><div class="mini-img">📱</div><div class="mini-label">Mobiles</div></div>
+        <div class="mini-item"><div class="mini-img">🎧</div><div class="mini-label">Audio</div></div>
+        <div class="mini-item"><div class="mini-img">📺</div><div class="mini-label">TVs</div></div>
+      </div>
+      <a class="mini-link">See all Electronics →</a>
+    </div>
+    <div class="mini-section">
+      <div class="mini-section-title">Fashion Picks</div>
+      <div class="mini-grid">
+        <div class="mini-item"><div class="mini-img">👕</div><div class="mini-label">Men</div></div>
+        <div class="mini-item"><div class="mini-img">👗</div><div class="mini-label">Women</div></div>
+        <div class="mini-item"><div class="mini-img">👟</div><div class="mini-label">Footwear</div></div>
+        <div class="mini-item"><div class="mini-img">⌚</div><div class="mini-label">Watches</div></div>
+      </div>
+      <a class="mini-link">See all Fashion →</a>
+    </div>
+    <div class="mini-section">
+      <div class="mini-section-title">Home & Kitchen</div>
+      <div class="mini-grid">
+        <div class="mini-item"><div class="mini-img">🛋️</div><div class="mini-label">Furniture</div></div>
+        <div class="mini-item"><div class="mini-img">🍳</div><div class="mini-label">Kitchen</div></div>
+        <div class="mini-item"><div class="mini-img">🧹</div><div class="mini-label">Cleaning</div></div>
+        <div class="mini-item"><div class="mini-img">🪴</div><div class="mini-label">Garden</div></div>
+      </div>
+      <a class="mini-link">See all Home →</a>
+    </div>
+    <div class="mini-section">
+      <div class="mini-section-title">Books & Media</div>
+      <div class="mini-grid">
+        <div class="mini-item"><div class="mini-img">📚</div><div class="mini-label">Books</div></div>
+        <div class="mini-item"><div class="mini-img">🎮</div><div class="mini-label">Gaming</div></div>
+        <div class="mini-item"><div class="mini-img">🎵</div><div class="mini-label">Music</div></div>
+        <div class="mini-item"><div class="mini-img">🎬</div><div class="mini-label">Movies</div></div>
+      </div>
+      <a class="mini-link">See all Books →</a>
+    </div>
+  </div>
+
+  <!-- BEST SELLERS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Best Sellers in Electronics</div>
+      <span class="see-more">See all best sellers →</span>
+    </div>
+    <div class="product-grid">
+
+      <div class="product-card">
+        <div class="product-img">💻<div class="product-badge">-40%</div></div>
+        <div class="product-name">ASUS VivoBook 15 Intel Core i5 12th Gen Laptop 8GB RAM 512GB SSD</div>
+        <div class="stars">★★★★☆</div>
+        <div class="star-count">12,847</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">45,990</span></div>
+        <div class="price-row"><span class="price-old">₹76,990</span><span class="price-save">Save ₹31,000</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">📱<div class="product-badge">-25%</div></div>
+        <div class="product-name">Samsung Galaxy S24 5G (Marble Gray, 8GB, 128GB) with Galaxy AI</div>
+        <div class="stars">★★★★★</div>
+        <div class="star-count">8,234</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">54,999</span></div>
+        <div class="price-row"><span class="price-old">₹74,999</span><span class="price-save">Save ₹20,000</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">🎧<div class="product-badge">-30%</div></div>
+        <div class="product-name">Sony WH-1000XM5 Wireless Noise Cancelling Headphones 30hr Battery</div>
+        <div class="stars">★★★★★</div>
+        <div class="star-count">21,093</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">22,990</span></div>
+        <div class="price-row"><span class="price-old">₹32,990</span><span class="price-save">Save ₹10,000</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">📺</div>
+        <div class="product-name">LG 43-inch 4K Ultra HD Smart OLED TV with WebOS & Alexa Built-in</div>
+        <div class="stars">★★★★☆</div>
+        <div class="star-count">5,612</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">39,990</span></div>
+        <div class="price-row"><span class="price-old">₹52,990</span><span class="price-save">Save ₹13,000</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">⌚<div class="product-badge">-35%</div></div>
+        <div class="product-name">Apple Watch Series 9 GPS 45mm Midnight Aluminum with Sport Band</div>
+        <div class="stars">★★★★★</div>
+        <div class="star-count">14,201</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">38,900</span></div>
+        <div class="price-row"><span class="price-old">₹59,900</span><span class="price-save">Save ₹21,000</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">📷</div>
+        <div class="product-name">Canon EOS R50 Mirrorless Camera with 18-45mm Lens Kit 4K Video</div>
+        <div class="stars">★★★★☆</div>
+        <div class="star-count">3,445</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">69,994</span></div>
+        <div class="price-row"><span class="price-old">₹84,995</span><span class="price-save">Save ₹15,001</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">🔌<div class="product-badge">-50%</div></div>
+        <div class="product-name">Anker 65W USB-C GaN Charger 3-Port Fast Charging with PowerIQ 3.0</div>
+        <div class="stars">★★★★★</div>
+        <div class="star-count">34,876</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">1,699</span></div>
+        <div class="price-row"><span class="price-old">₹3,399</span><span class="price-save">Save ₹1,700</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-img">🖱️</div>
+        <div class="product-name">Logitech MX Master 3S Wireless Performance Mouse 8K DPI MagSpeed</div>
+        <div class="stars">★★★★★</div>
+        <div class="star-count">9,112</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">8,495</span></div>
+        <div class="price-row"><span class="price-old">₹10,995</span><span class="price-save">Save ₹2,500</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RECOMMENDED -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Inspired by your browsing history</div>
+      <span class="see-more">See all recommendations →</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-img">📗</div>
+        <div class="product-name">Clean Code: A Handbook of Agile Software Craftsmanship by Robert C. Martin</div>
+        <div class="stars">★★★★★</div><div class="star-count">42,301</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">549</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+      <div class="product-card">
+        <div class="product-img">💡<div class="product-badge">-20%</div></div>
+        <div class="product-name">Raspberry Pi 5 8GB RAM Single Board Computer — Official Kit</div>
+        <div class="stars">★★★★☆</div><div class="star-count">7,654</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">7,999</span></div>
+        <div class="price-row"><span class="price-old">₹9,999</span><span class="price-save">Save ₹2,000</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+      <div class="product-card">
+        <div class="product-img">🖥️</div>
+        <div class="product-name">Samsung 27" IPS 165Hz 1ms Gaming Monitor QHD FreeSync Premium</div>
+        <div class="stars">★★★★★</div><div class="star-count">11,230</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">22,999</span></div>
+        <div class="price-row"><span class="price-old">₹34,999</span><span class="price-save">Save ₹12,000</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+      <div class="product-card">
+        <div class="product-img">⌨️<div class="product-badge">-45%</div></div>
+        <div class="product-name">Keychron K2 Pro QMK/VIA Wireless Mechanical Keyboard Gateron Red</div>
+        <div class="stars">★★★★☆</div><div class="star-count">6,789</div>
+        <div class="price-row"><span class="price-symbol">₹</span><span class="price-main">8,499</span></div>
+        <div class="price-row"><span class="price-old">₹15,499</span><span class="price-save">Save ₹7,000</span></div>
+        <div class="prime-badge"><span class="prime-logo">prime</span><span class="free-delivery">FREE Delivery</span></div>
+        <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Back to top</div>
+<div class="footer-main">
+  <div>
+    <div class="footer-col-title">Get to Know Us</div>
+    <div class="footer-link">About Amazon</div>
+    <div class="footer-link">Careers</div>
+    <div class="footer-link">Press Releases</div>
+    <div class="footer-link">Amazon Science</div>
+  </div>
+  <div>
+    <div class="footer-col-title">Make Money with Us</div>
+    <div class="footer-link">Sell on Amazon</div>
+    <div class="footer-link">Sell under Amazon Accelerator</div>
+    <div class="footer-link">Amazon Associates</div>
+    <div class="footer-link">Advertise Your Products</div>
+  </div>
+  <div>
+    <div class="footer-col-title">Amazon Payment Products</div>
+    <div class="footer-link">Amazon Pay</div>
+    <div class="footer-link">Amazon Pay UPI</div>
+    <div class="footer-link">Amazon Business Card</div>
+    <div class="footer-link">EMI Network Card</div>
+  </div>
+  <div>
+    <div class="footer-col-title">Let Us Help You</div>
+    <div class="footer-link">Your Account</div>
+    <div class="footer-link">Track a Package</div>
+    <div class="footer-link">Returns & Replacements</div>
+    <div class="footer-link">Help</div>
+  </div>
+</div>
+<div class="footer-bottom">
+  <div class="footer-logo">amazon<span>.</span>in</div>
+  © 2024 Amazon.com, Inc. or its affiliates. All rights reserved.
+</div>
+
+<script>
+  // Cart toggle
+  function toggleCart() {
+    document.getElementById('cartPopup').classList.toggle('open');
+  }
+  document.addEventListener('click', e => {
+    const popup = document.getElementById('cartPopup');
+    if (!popup.contains(e.target) && !e.target.closest('.nav-cart')) {
+      popup.classList.remove('open');
+    }
+  });
+
+  function addToCart() {
+    const btn = event.target;
+    btn.textContent = '✓ Added!';
+    btn.style.background = '#007600';
+    btn.style.color = '#fff';
+    setTimeout(() => {
+      btn.textContent = 'Add to Cart';
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 1500);
+  }
+
+  // Chip / subnav filter
+  document.querySelectorAll('.subnav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.subnav-item').forEach(x => x.style.background = '');
+      item.style.background = 'rgba(255,255,255,0.15)';
+    });
+  });
+
+  // Hero dot carousel
+  document.querySelectorAll('.hero-dot').forEach((dot, i, dots) => {
+    dot.addEventListener('click', () => {
+      dots.forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

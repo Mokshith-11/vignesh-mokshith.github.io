@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotify</title>
+<link href="https://fonts.googleapis.com/css2?family=Circular+Std:wght@400;500;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1DB954;
+    --green-hover: #1ed760;
+    --black: #000000;
+    --dark: #121212;
+    --dark2: #181818;
+    --dark3: #282828;
+    --dark4: #333333;
+    --gray: #535353;
+    --light-gray: #B3B3B3;
+    --white: #FFFFFF;
+    --sidebar-w: 240px;
+    --player-h: 90px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    user-select: none;
+  }
+
+  /* LAYOUT */
+  .app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; grid-template-rows: 1fr var(--player-h); height: 100vh; }
+  .sidebar { grid-row: 1; grid-column: 1; background: var(--black); display: flex; flex-direction: column; overflow: hidden; }
+  .main { grid-row: 1; grid-column: 2; overflow-y: auto; background: linear-gradient(180deg, #1a1a2e 0%, var(--dark) 300px); }
+  .player { grid-row: 2; grid-column: 1 / -1; background: var(--dark3); border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; padding: 0 16px; gap: 8px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray); border-radius: 3px; }
+
+  /* SIDEBAR */
+  .sidebar-logo { padding: 24px 24px 18px; }
+  .sidebar-logo svg { width: 130px; fill: var(--white); }
+
+  .sidebar-nav { padding: 0 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 16px; border-radius: 6px; cursor: pointer;
+    color: var(--light-gray); font-weight: 600; font-size: 14px;
+    transition: color 0.15s; text-decoration: none;
+  }
+  .nav-item:hover { color: var(--white); }
+  .nav-item.active { color: var(--white); }
+  .nav-item svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+  .sidebar-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 8px 16px; }
+
+  .playlist-section { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
+  .playlist-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; }
+  .playlist-header span { font-size: 12px; font-weight: 700; color: var(--light-gray); letter-spacing: 0.1em; text-transform: uppercase; }
+  .playlist-header button { background: none; border: none; color: var(--light-gray); cursor: pointer; padding: 4px; border-radius: 50%; transition: color 0.15s; }
+  .playlist-header button:hover { color: var(--white); }
+
+  .playlist-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 16px; border-radius: 6px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .playlist-item:hover { background: rgba(255,255,255,0.07); }
+  .playlist-item img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }
+  .playlist-item-info { overflow: hidden; }
+  .playlist-item-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .playlist-item-sub { font-size: 12px; color: var(--light-gray); }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px; background: transparent;
+    transition: background 0.3s;
+  }
+  .topbar.scrolled { background: rgba(18,18,18,0.95); backdrop-filter: blur(10px); }
+  .topbar-nav { display: flex; gap: 8px; }
+  .topbar-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: rgba(0,0,0,0.7); color: var(--white); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .topbar-btn:hover { background: rgba(0,0,0,0.9); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .profile-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(0,0,0,0.7); border: none; border-radius: 20px;
+    padding: 4px 16px 4px 4px; cursor: pointer; color: var(--white);
+    font-weight: 700; font-size: 14px; transition: background 0.15s;
+  }
+  .profile-btn:hover { background: rgba(0,0,0,0.9); }
+  .profile-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--green); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* MAIN CONTENT */
+  .main-content { padding: 0 32px 32px; }
+
+  .greeting { padding: 24px 0 16px; font-size: 24px; font-weight: 700; }
+
+  /* QUICK PICKS */
+  .quick-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 32px; }
+  .quick-card {
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(255,255,255,0.07); border-radius: 6px;
+    overflow: hidden; cursor: pointer; transition: background 0.15s;
+    position: relative;
+  }
+  .quick-card:hover { background: rgba(255,255,255,0.12); }
+  .quick-card:hover .quick-play { opacity: 1; transform: translateY(0); }
+  .quick-card img { width: 64px; height: 64px; object-fit: cover; flex-shrink: 0; }
+  .quick-card-name { font-size: 14px; font-weight: 700; flex: 1; padding-right: 8px; }
+  .quick-play {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--green);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    position: absolute; right: 12px; opacity: 0; transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .quick-play:hover { transform: translateY(0) scale(1.05) !important; background: var(--green-hover); }
+
+  /* SECTION */
+  .section { margin-bottom: 32px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-size: 22px; font-weight: 700; }
+  .section-link { font-size: 12px; font-weight: 700; color: var(--light-gray); text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; }
+  .section-link:hover { text-decoration: underline; color: var(--white); }
+
+  /* CARDS */
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .card {
+    background: var(--dark2); border-radius: 8px; padding: 16px;
+    cursor: pointer; transition: background 0.2s; position: relative;
+  }
+  .card:hover { background: var(--dark3); }
+  .card:hover .card-play { opacity: 1; transform: translateY(0); }
+  .card-img { position: relative; margin-bottom: 16px; }
+  .card-img img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+  .card-img.artist img { border-radius: 50%; }
+  .card-play {
+    position: absolute; bottom: 8px; right: 8px;
+    width: 48px; height: 48px; border-radius: 50%; background: var(--green);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .card-play:hover { background: var(--green-hover); transform: translateY(0) scale(1.05) !important; }
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-sub { font-size: 13px; color: var(--light-gray); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+  /* PLAYER */
+  .player-left { display: flex; align-items: center; gap: 12px; width: 280px; min-width: 200px; }
+  .player-thumb { width: 56px; height: 56px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }
+  .player-track-info { overflow: hidden; }
+  .player-track-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .player-track-name:hover { text-decoration: underline; }
+  .player-track-artist { font-size: 12px; color: var(--light-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .player-track-artist:hover { text-decoration: underline; color: var(--white); }
+  .player-heart { background: none; border: none; cursor: pointer; color: var(--light-gray); display: flex; padding: 4px; transition: color 0.15s; }
+  .player-heart:hover { color: var(--white); }
+  .player-heart.liked { color: var(--green); }
+
+  .player-center { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 600px; }
+  .player-controls { display: flex; align-items: center; gap: 16px; }
+  .ctrl-btn { background: none; border: none; cursor: pointer; color: var(--light-gray); display: flex; align-items: center; padding: 4px; transition: color 0.15s; }
+  .ctrl-btn:hover { color: var(--white); }
+  .ctrl-btn.active { color: var(--green); }
+  .play-btn {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--white);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.1s, background 0.15s; flex-shrink: 0;
+  }
+  .play-btn:hover { transform: scale(1.05); background: var(--white); }
+  .play-btn svg { color: var(--black); }
+
+  .progress-bar-wrap { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .time { font-size: 11px; color: var(--light-gray); min-width: 35px; text-align: center; }
+  .progress-track {
+    flex: 1; height: 4px; background: var(--dark4); border-radius: 2px;
+    cursor: pointer; position: relative;
+  }
+  .progress-track:hover .progress-fill { background: var(--green); }
+  .progress-track:hover .progress-thumb { opacity: 1; }
+  .progress-fill { height: 100%; background: var(--light-gray); border-radius: 2px; pointer-events: none; transition: background 0.15s; }
+  .progress-thumb {
+    position: absolute; top: 50%; right: -6px; transform: translateY(-50%);
+    width: 12px; height: 12px; border-radius: 50%; background: var(--white);
+    opacity: 0; transition: opacity 0.15s; pointer-events: none;
+  }
+
+  .player-right { display: flex; align-items: center; gap: 8px; width: 280px; min-width: 200px; justify-content: flex-end; }
+  .vol-wrap { display: flex; align-items: center; gap: 8px; }
+  .vol-track { width: 80px; height: 4px; background: var(--dark4); border-radius: 2px; cursor: pointer; position: relative; }
+  .vol-track:hover .vol-fill { background: var(--green); }
+  .vol-track:hover .vol-thumb { opacity: 1; }
+  .vol-fill { height: 100%; background: var(--light-gray); border-radius: 2px; pointer-events: none; }
+  .vol-thumb { position: absolute; top: 50%; right: -6px; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; background: var(--white); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+
+  /* NOW PLAYING highlight */
+  .now-playing { background: var(--dark3) !important; }
+  .now-playing .card-title { color: var(--green); }
+
+  /* ANIMATIONS */
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.5 } }
+  .playing-anim { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .playing-anim span {
+    width: 3px; background: var(--green); border-radius: 2px;
+    animation: eq 0.8s ease infinite alternate;
+  }
+  .playing-anim span:nth-child(2) { animation-delay: 0.2s; }
+  .playing-anim span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes eq { from { height: 4px; } to { height: 14px; } }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--white); border-radius: 20px; padding: 8px 16px;
+    width: 240px;
+  }
+  .search-bar input { background: none; border: none; outline: none; font-size: 14px; color: var(--black); width: 100%; font-family: inherit; }
+  .search-bar svg { color: var(--black); flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 167 50" xmlns="http://www.w3.org/2000/svg">
+        <path d="M83.996.277C37.747.277.253 37.77.253 84.019c0 46.251 37.494 83.741 83.743 83.741 46.254 0 83.744-37.49 83.744-83.741 0-46.246-37.49-83.738-83.744-83.742zm38.404 120.78a5.217 5.217 0 0 1-7.18 1.73c-19.662-12.01-44.414-14.73-73.564-8.07a5.222 5.222 0 0 1-6.249-3.93 5.222 5.222 0 0 1 3.926-6.25c31.9-7.291 59.263-4.15 81.337 9.34 2.46 1.51 3.24 4.72 1.73 7.18zm10.25-22.805c-1.89 3.075-5.91 4.045-8.98 2.155-22.51-13.839-56.823-17.846-83.448-9.764-3.453 1.043-7.1-.903-8.148-4.35a6.538 6.538 0 0 1 4.354-8.143c30.413-9.228 68.222-4.758 94.072 11.127 3.07 1.89 4.04 5.91 2.15 8.976v-.001zm.88-23.744c-26.99-16.031-71.52-17.505-97.289-9.684-4.138 1.255-8.514-1.081-9.768-5.219a7.835 7.835 0 0 1 5.221-9.771c29.581-8.98 78.756-7.245 109.83 11.202a7.823 7.823 0 0 1 2.74 10.733c-2.2 3.722-7.02 4.949-10.733 2.739z"/>
+      </svg>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="showHome()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 3.247a1 1 0 0 0-1 0L4 7.577V20h4.5v-6a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H20V7.577l-7.5-4.33zm-2-1.732a3 3 0 0 1 3 0l7.5 4.33a2 2 0 0 1 1 1.732V21a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6h-3v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.577a2 2 0 0 1 1-1.732l7.5-4.33z"/></svg>
+        Home
+      </div>
+      <div class="nav-item" onclick="showSearch()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.533 1.279c-5.18 0-9.407 4.927-9.407 10.213 0 4.956 3.212 8.38 8.878 9.275.84.135 1.46.26 1.955.375a1 1 0 0 0 .465-1.948 31.141 31.141 0 0 0-2.098-.405c-4.733-.751-7.2-3.43-7.2-7.297 0-4.358 3.275-8.213 7.407-8.213 4.125 0 7.37 3.86 7.37 8.213a8.785 8.785 0 0 1-1.996 5.559 1 1 0 1 0 1.54 1.276A10.785 10.785 0 0 0 19.84 11.49c0-5.whileTrue-4.938-10.205-9.307-10.21zm6.506 21.312a1 1 0 0 0 .006-1.417l-2.5-2.504a1 1 0 0 0-1.417 1.411l2.5 2.504a1 1 0 0 0 1.41.006z"/><path d="M10.533 1.279c-5.18 0-9.407 4.927-9.407 10.213 0 4.956 3.212 8.38 8.878 9.275.84.135 1.46.26 1.955.375a1 1 0 0 0 .465-1.948 31.141 31.141 0 0 0-2.098-.405c-4.733-.751-7.2-3.43-7.2-7.297 0-4.358 3.275-8.213 7.407-8.213 4.125 0 7.37 3.86 7.37 8.213 0 2.268-.792 4.386-2.109 6.103a1 1 0 1 0 1.583 1.221A10.793 10.793 0 0 0 19.94 11.49C19.94 5.9 15.732 1.28 10.533 1.28z"/></svg>
+        Search
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 22a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v18a1 1 0 0 1-1 1zM15.5 2.134A1 1 0 0 0 14 3v18a1 1 0 0 0 1.5.866l11-6.37a1 1 0 0 0 0-1.732l-11-6.63z"/></svg>
+        Your Library
+      </div>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="playlist-section">
+      <div class="playlist-header">
+        <span>Playlists</span>
+        <button>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a1 1 0 0 1 1 1v7h7a1 1 0 0 1 0 2h-7v7a1 1 0 0 1-2 0v-7H4a1 1 0 0 1 0-2h7V4a1 1 0 0 1 1-1z"/></svg>
+        </button>
+      </div>
+      <div id="sidebar-playlists"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main-scroll">
+    <div class="topbar" id="topbar">
+      <div class="topbar-nav">
+        <button class="topbar-btn" onclick="history.back()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.957 2.793a1 1 0 0 1 0 1.414L8.164 12l7.793 7.793a1 1 0 1 1-1.414 1.414L5.336 12l9.207-9.207a1 1 0 0 1 1.414 0z"/></svg>
+        </button>
+        <button class="topbar-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8.043 2.793a1 1 0 0 0 0 1.414L15.836 12l-7.793 7.793a1 1 0 1 0 1.414 1.414L18.664 12 9.457 2.793a1 1 0 0 0-1.414 0z"/></svg>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button class="profile-btn">
+          <div class="profile-avatar">J</div>
+          John
+        </button>
+      </div>
+    </div>
+
+    <div class="main-content" id="main-content"></div>
+  </main>
+
+  <!-- PLAYER -->
+  <footer class="player">
+    <div class="player-left">
+      <img class="player-thumb" id="player-thumb" src="https://picsum.photos/seed/sp1/56/56" alt="">
+      <div class="player-track-info">
+        <div class="player-track-name" id="player-name">Blinding Lights</div>
+        <div class="player-track-artist" id="player-artist">The Weeknd</div>
+      </div>
+      <button class="player-heart" id="heart-btn" onclick="toggleLike()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 6a4 4 0 0 0-4 4c0 4 4 8 8 10 4-2 8-6 8-10a4 4 0 0 0-4-4 4.02 4.02 0 0 0-4 4 4.02 4.02 0 0 0-4-4z"/></svg>
+      </button>
+    </div>
+
+    <div class="player-center">
+      <div class="player-controls">
+        <button class="ctrl-btn" id="shuffle-btn" onclick="toggleShuffle()" title="Shuffle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.537 2.396a1 1 0 0 1 1.376.345l.091.18 2.5 6a1 1 0 0 1-1.768.927l-.062-.119L18.01 6.27l-1.554 1.26a1 1 0 0 1-1.312-1.507l.104-.09 2.3-1.537zm-10.6.04a1 1 0 0 1 .972.237l.085.09 2 2.5a1 1 0 0 1-1.45 1.375l-.084-.089-1.22-1.524-1.02 2.55a1 1 0 0 1-1.895-.626l.044-.132 1.5-3.75a1 1 0 0 1 1.068-.63zM21 16a1 1 0 0 1 .04 1.997L21 18h-3.5l-1.293 1.293a1 1 0 0 1-1.497-1.32l.083-.094L16.086 16.6a1 1 0 0 1 .62-.594L17 16h4zm-9.53-6.408a1 1 0 0 1 1.407-.148l.094.083 4 4a1 1 0 0 1-1.32 1.497l-.094-.083-4-4a1 1 0 0 1-.088-1.35zM7 5a1 1 0 0 1 .117 1.993L7 7H4a1 1 0 0 1-.117-1.993L4 5h3z"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="prevTrack()" title="Previous">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3a1 1 0 0 1 1.998.085L6 3.5V12l9.323-7.094a.5.5 0 0 1 .677.077l.046.08V12l9.323-7.094a.5.5 0 0 1 .631.78L6 20.5V3zm0 0"/></svg>
+        </button>
+        <button class="play-btn" id="play-btn" onclick="togglePlay()">
+          <svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="nextTrack()" title="Next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3a1 1 0 0 0-1.998.085L18 3.5V12L8.677 4.906a.5.5 0 0 0-.677.077l-.046.08V12L-.369 4.906A.5.5 0 0 0-1 5.686V20.5a.5.5 0 0 0 .631.394L18 13.5v7a1 1 0 0 0 2 0V3z"/></svg>
+        </button>
+        <button class="ctrl-btn" id="repeat-btn" onclick="toggleRepeat()" title="Repeat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 4H20a1 1 0 0 1 1 1v6a1 1 0 0 1-2 0V7h-1.5a1 1 0 0 1 0-2zm-12 16H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 2 0v4h1.5a1 1 0 0 1 0 2zm15.116-4.873a1 1 0 1 1-1.232 1.573A9 9 0 0 1 3.053 9.783a1 1 0 1 1 1.894-.649 7 7 0 0 0 13.07 6.007l-.4.014zm-13-8.254a1 1 0 1 1 1.232-1.573A9 9 0 0 1 20.947 14.217a1 1 0 1 1-1.894.649 7 7 0 0 0-13.438-7.993z"/></svg>
+        </button>
+      </div>
+      <div class="progress-bar-wrap">
+        <span class="time" id="cur-time">0:00</span>
+        <div class="progress-track" id="progress-track" onclick="seekTo(event)">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+          <div class="progress-thumb" id="progress-thumb"></div>
+        </div>
+        <span class="time" id="dur-time">3:30</span>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <button class="ctrl-btn" title="Queue">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 0 2H4a1 1 0 0 1-1-1zm0 5a1 1 0 0 1 1-1h16a1 1 0 0 1 0 2H4a1 1 0 0 1-1-1zm3 5a1 1 0 0 1 1-1h10a1 1 0 0 1 0 2H7a1 1 0 0 1-1-1z"/></svg>
+      </button>
+      <div class="vol-wrap">
+        <button class="ctrl-btn" onclick="toggleMute()">
+          <svg id="vol-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a1 1 0 0 0-1.707-.707L6.586 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2.586l4.707 4.707A1 1 0 0 0 13 21V3zm4.12 5.293a1 1 0 0 0-1.414 1.414A3 3 0 0 1 17 12a3 3 0 0 1-1.294 2.293 1 1 0 1 0 1.088 1.688A5 5 0 0 0 19 12a5 5 0 0 0-1.88-3.707zm2.12-2.12a1 1 0 1 0-1.48 1.346A7 7 0 0 1 19 12a7 7 0 0 1-1.24 4.017 1 1 0 1 0 1.65 1.132A9 9 0 0 0 21 12a9 9 0 0 0-1.76-5.827z"/></svg>
+        </button>
+        <div class="vol-track" id="vol-track" onclick="setVolume(event)">
+          <div class="vol-fill" id="vol-fill" style="width:70%"></div>
+          <div class="vol-thumb"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const tracks = [
+  { id:1, name:"Blinding Lights", artist:"The Weeknd", album:"After Hours", img:"https://picsum.photos/seed/sp1/200/200", duration:200, seed:"sp1" },
+  { id:2, name:"Levitating", artist:"Dua Lipa", album:"Future Nostalgia", img:"https://picsum.photos/seed/sp2/200/200", duration:203, seed:"sp2" },
+  { id:3, name:"Stay", artist:"The Kid LAROI, Justin Bieber", album:"F*CK LOVE 3", img:"https://picsum.photos/seed/sp3/200/200", duration:141, seed:"sp3" },
+  { id:4, name:"Watermelon Sugar", artist:"Harry Styles", album:"Fine Line", img:"https://picsum.photos/seed/sp4/200/200", duration:174, seed:"sp4" },
+  { id:5, name:"Peaches", artist:"Justin Bieber", album:"Justice", img:"https://picsum.photos/seed/sp5/200/200", duration:198, seed:"sp5" },
+  { id:6, name:"Good 4 U", artist:"Olivia Rodrigo", album:"SOUR", img:"https://picsum.photos/seed/sp6/200/200", duration:178, seed:"sp6" },
+  { id:7, name:"Montero", artist:"Lil Nas X", album:"MONTERO", img:"https://picsum.photos/seed/sp7/200/200", duration:137, seed:"sp7" },
+  { id:8, name:"Save Your Tears", artist:"The Weeknd", album:"After Hours", img:"https://picsum.photos/seed/sp8/200/200", duration:215, seed:"sp8" },
+  { id:9, name:"Heat Waves", artist:"Glass Animals", album:"Dreamland", img:"https://picsum.photos/seed/sp9/200/200", duration:238, seed:"sp9" },
+  { id:10, name:"Golden Hour", artist:"JVKE", album:"this is what falling in love feels like", img:"https://picsum.photos/seed/sp10/200/200", duration:209, seed:"sp10" },
+  { id:11, name:"Shivers", artist:"Ed Sheeran", album:"=", img:"https://picsum.photos/seed/sp11/200/200", duration:223, seed:"sp11" },
+  { id:12, name:"Easy On Me", artist:"Adele", album:"30", img:"https://picsum.photos/seed/sp12/200/200", duration:224, seed:"sp12" },
+  { id:13, name:"Industry Baby", artist:"Lil Nas X, Jack Harlow", album:"MONTERO", img:"https://picsum.photos/seed/sp13/200/200", duration:212, seed:"sp13" },
+  { id:14, name:"Bad Habits", artist:"Ed Sheeran", album:"=", img:"https://picsum.photos/seed/sp14/200/200", duration:231, seed:"sp14" },
+  { id:15, name:"Cold Heart", artist:"Elton John, Dua Lipa", album:"The Lockdown Sessions", img:"https://picsum.photos/seed/sp15/200/200", duration:209, seed:"sp15" },
+];
+
+const albums = [
+  { id:1, name:"After Hours", artist:"The Weeknd", img:"https://picsum.photos/seed/alb1/200/200" },
+  { id:2, name:"Future Nostalgia", artist:"Dua Lipa", img:"https://picsum.photos/seed/alb2/200/200" },
+  { id:3, name:"Fine Line", artist:"Harry Styles", img:"https://picsum.photos/seed/alb3/200/200" },
+  { id:4, name:"SOUR", artist:"Olivia Rodrigo", img:"https://picsum.photos/seed/alb4/200/200" },
+  { id:5, name:"=", artist:"Ed Sheeran", img:"https://picsum.photos/seed/alb5/200/200" },
+];
+
+const artists = [
+  { id:1, name:"The Weeknd", img:"https://picsum.photos/seed/art1/200/200" },
+  { id:2, name:"Dua Lipa", img:"https://picsum.photos/seed/art2/200/200" },
+  { id:3, name:"Harry Styles", img:"https://picsum.photos/seed/art3/200/200" },
+  { id:4, name:"Olivia Rodrigo", img:"https://picsum.photos/seed/art4/200/200" },
+  { id:5, name:"Ed Sheeran", img:"https://picsum.photos/seed/art5/200/200" },
+];
+
+const playlists = [
+  { id:1, name:"Liked Songs", sub:"Playlist", img:"https://picsum.photos/seed/pl1/40/40" },
+  { id:2, name:"Chill Vibes", sub:"Playlist", img:"https://picsum.photos/seed/pl2/40/40" },
+  { id:3, name:"Workout Mix", sub:"Playlist", img:"https://picsum.photos/seed/pl3/40/40" },
+  { id:4, name:"Late Night Drive", sub:"Playlist", img:"https://picsum.photos/seed/pl4/40/40" },
+  { id:5, name:"Top Hits 2024", sub:"Playlist", img:"https://picsum.photos/seed/pl5/40/40" },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentTrackIdx = 0;
+let isPlaying = false;
+let isShuffle = false;
+let isRepeat = false;
+let isMuted = false;
+let isLiked = false;
+let progress = 0; // 0-100
+let volume = 70;
+let progressTimer = null;
+
+// ─── SIDEBAR PLAYLISTS ────────────────────────────────────────────────────────
+function renderSidebarPlaylists() {
+  const container = document.getElementById('sidebar-playlists');
+  container.innerHTML = playlists.map(p => `
+    <div class="playlist-item" onclick="playTrack(${p.id % tracks.length})">
+      <img src="${p.img}" alt="${p.name}">
+      <div class="playlist-item-info">
+        <div class="playlist-item-name">${p.name}</div>
+        <div class="playlist-item-sub">${p.sub}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── HOME PAGE ────────────────────────────────────────────────────────────────
+function showHome() {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const content = document.getElementById('main-content');
+  content.innerHTML = `
+    <h2 class="greeting">${greeting}</h2>
+
+    <div class="quick-picks">
+      ${tracks.slice(0,6).map((t,i) => `
+        <div class="quick-card ${currentTrackIdx === i ? 'now-playing' : ''}" onclick="playTrack(${i})">
+          <img src="${t.img}" alt="${t.name}">
+          <span class="quick-card-name">${t.name}</span>
+          <button class="quick-play" onclick="event.stopPropagation();playTrack(${i})">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="black"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+          </button>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Popular tracks right now</div>
+        <span class="section-link">Show all</span>
+      </div>
+      <div class="cards">
+        ${tracks.slice(0,5).map((t,i) => `
+          <div class="card ${currentTrackIdx === i ? 'now-playing' : ''}" onclick="playTrack(${i})">
+            <div class="card-img">
+              <img src="${t.img}" alt="${t.name}">
+              <button class="card-play" onclick="event.stopPropagation();playTrack(${i})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="black"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+              </button>
+            </div>
+            <div class="card-title">${t.name}</div>
+            <div class="card-sub">${t.artist}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Featured Albums</div>
+        <span class="section-link">Show all</span>
+      </div>
+      <div class="cards">
+        ${albums.map((a,i) => `
+          <div class="card" onclick="playTrack(${i})">
+            <div class="card-img">
+              <img src="${a.img}" alt="${a.name}">
+              <button class="card-play" onclick="event.stopPropagation();playTrack(${i})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="black"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+              </button>
+            </div>
+            <div class="card-title">${a.name}</div>
+            <div class="card-sub">${a.artist}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Top Artists</div>
+        <span class="section-link">Show all</span>
+      </div>
+      <div class="cards">
+        ${artists.map((a,i) => `
+          <div class="card" onclick="playTrack(${i})">
+            <div class="card-img artist">
+              <img src="${a.img}" alt="${a.name}">
+              <button class="card-play" onclick="event.stopPropagation();playTrack(${i})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="black"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+              </button>
+            </div>
+            <div class="card-title">${a.name}</div>
+            <div class="card-sub">Artist</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">More tracks for you</div>
+        <span class="section-link">Show all</span>
+      </div>
+      <div class="cards">
+        ${tracks.slice(5,10).map((t,i) => `
+          <div class="card ${currentTrackIdx === i+5 ? 'now-playing' : ''}" onclick="playTrack(${i+5})">
+            <div class="card-img">
+              <img src="${t.img}" alt="${t.name}">
+              <button class="card-play" onclick="event.stopPropagation();playTrack(${i+5})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="black"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+              </button>
+            </div>
+            <div class="card-title">${t.name}</div>
+            <div class="card-sub">${t.artist}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function showSearch() {
+  const content = document.getElementById('main-content');
+  content.innerHTML = `
+    <div style="padding: 20px 0;">
+      <div class="search-bar" style="width: 400px; margin-bottom: 32px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10.533 1.279c-5.18 0-9.407 4.227-9.407 9.407 0 4.867 3.683 8.907 8.415 9.407a9.39 9.39 0 0 0 6.072-1.965l3.463 3.463a1 1 0 0 0 1.414-1.414l-3.463-3.463A9.393 9.393 0 0 0 19.94 10.686c0-5.18-4.228-9.407-9.407-9.407zm-7.407 9.407a7.407 7.407 0 1 1 14.814 0 7.407 7.407 0 0 1-14.814 0z"/></svg>
+        <input type="text" placeholder="What do you want to listen to?" oninput="searchTracks(this.value)" autofocus>
+      </div>
+      <h2 style="font-size:22px; font-weight:700; margin-bottom:16px;">All tracks</h2>
+      <div class="cards" id="search-results">
+        ${tracks.map((t,i) => `
+          <div class="card ${currentTrackIdx === i ? 'now-playing' : ''}" onclick="playTrack(${i})">
+            <div class="card-img">
+              <img src="${t.img}" alt="${t.name}">
+              <button class="card-play" onclick="event.stopPropagation();playTrack(${i})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="black"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+              </button>
+            </div>
+            <div class="card-title">${t.name}</div>
+            <div class="card-sub">${t.artist}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function searchTracks(query) {
+  const filtered = tracks.filter(t =>
+    t.name.toLowerCase().includes(query.toLowerCase()) ||
+    t.artist.toLowerCase().includes(query.toLowerCase())
+  );
+  const container = document.getElementById('search-results');
+  if (!container) return;
+  if (!filtered.length) { container.innerHTML = '<p style="color:var(--light-gray)">No results found.</p>'; return; }
+  container.innerHTML = filtered.map(t => {
+    const i = tracks.indexOf(t);
+    return `
+      <div class="card ${currentTrackIdx === i ? 'now-playing' : ''}" onclick="playTrack(${i})">
+        <div class="card-img">
+          <img src="${t.img}" alt="${t.name}">
+          <button class="card-play" onclick="event.stopPropagation();playTrack(${i})">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="black"><path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+          </button>
+        </div>
+        <div class="card-title">${t.name}</div>
+        <div class="card-sub">${t.artist}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── PLAYER CONTROLS ─────────────────────────────────────────────────────────
+function playTrack(idx) {
+  currentTrackIdx = idx;
+  const track = tracks[idx];
+  isPlaying = true;
+  isLiked = false;
+  progress = 0;
+
+  document.getElementById('player-thumb').src = `https://picsum.photos/seed/${track.seed}/56/56`;
+  document.getElementById('player-name').textContent = track.name;
+  document.getElementById('player-artist').textContent = track.artist;
+  document.getElementById('dur-time').textContent = formatTime(track.duration);
+  document.getElementById('heart-btn').classList.remove('liked');
+  updatePlayButton();
+  startProgress();
+  showHome(); // re-render to highlight current
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  updatePlayButton();
+  if (isPlaying) startProgress(); else stopProgress();
+}
+
+function updatePlayButton() {
+  const btn = document.getElementById('play-btn');
+  const icon = document.getElementById('play-icon');
+  if (isPlaying) {
+    icon.innerHTML = '<path d="M5.7 3a.7.7 0 0 0-.7.7v16.6a.7.7 0 0 0 .7.7h2.6a.7.7 0 0 0 .7-.7V3.7a.7.7 0 0 0-.7-.7H5.7zm10 0a.7.7 0 0 0-.7.7v16.6a.7.7 0 0 0 .7.7h2.6a.7.7 0 0 0 .7-.7V3.7a.7.7 0 0 0-.7-.7h-2.6z"/>';
+  } else {
+    icon.innerHTML = '<path d="M7.05 3.606l13.49 7.788a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/>';
+  }
+}
+
+function nextTrack() {
+  if (isShuffle) {
+    currentTrackIdx = Math.floor(Math.random() * tracks.length);
+  } else {
+    currentTrackIdx = (currentTrackIdx + 1) % tracks.length;
+  }
+  playTrack(currentTrackIdx);
+}
+
+function prevTrack() {
+  if (progress > 5) { progress = 0; updateProgress(); return; }
+  currentTrackIdx = (currentTrackIdx - 1 + tracks.length) % tracks.length;
+  playTrack(currentTrackIdx);
+}
+
+function toggleShuffle() {
+  isShuffle = !isShuffle;
+  document.getElementById('shuffle-btn').classList.toggle('active', isShuffle);
+}
+
+function toggleRepeat() {
+  isRepeat = !isRepeat;
+  document.getElementById('repeat-btn').classList.toggle('active', isRepeat);
+}
+
+function toggleLike() {
+  isLiked = !isLiked;
+  document.getElementById('heart-btn').classList.toggle('liked', isLiked);
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  const icon = document.getElementById('vol-icon');
+  document.getElementById('vol-fill').style.width = isMuted ? '0%' : volume + '%';
+  if (isMuted) {
+    icon.innerHTML = '<path d="M13 3a1 1 0 0 0-1.707-.707L6.586 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2.586l4.707 4.707A1 1 0 0 0 13 21V3zm8.121 4.172a1 1 0 1 0-1.414 1.414L21.293 10l-1.586 1.586a1 1 0 1 0 1.414 1.414L22.707 11l1.586 1.586a1 1 0 1 0 1.414-1.414L24.121 9.586l1.586-1.586a1 1 0 0 0-1.414-1.414L22.707 8.172l-1.586-1.586z"/>';
+  } else {
+    icon.innerHTML = '<path d="M13 3a1 1 0 0 0-1.707-.707L6.586 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2.586l4.707 4.707A1 1 0 0 0 13 21V3zm4.12 5.293a1 1 0 0 0-1.414 1.414A3 3 0 0 1 17 12a3 3 0 0 1-1.294 2.293 1 1 0 1 0 1.088 1.688A5 5 0 0 0 19 12a5 5 0 0 0-1.88-3.707zm2.12-2.12a1 1 0 1 0-1.48 1.346A7 7 0 0 1 19 12a7 7 0 0 1-1.24 4.017 1 1 0 1 0 1.65 1.132A9 9 0 0 0 21 12a9 9 0 0 0-1.76-5.827z"/>';
+  }
+}
+
+function setVolume(e) {
+  const track = document.getElementById('vol-track');
+  const rect = track.getBoundingClientRect();
+  volume = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  document.getElementById('vol-fill').style.width = volume + '%';
+  isMuted = false;
+}
+
+function seekTo(e) {
+  const track = document.getElementById('progress-track');
+  const rect = track.getBoundingClientRect();
+  progress = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  updateProgress();
+}
+
+// ─── PROGRESS ─────────────────────────────────────────────────────────────────
+function startProgress() {
+  stopProgress();
+  const track = tracks[currentTrackIdx];
+  progressTimer = setInterval(() => {
+    if (!isPlaying) return;
+    progress += (100 / track.duration) * 0.5;
+    if (progress >= 100) {
+      progress = 0;
+      if (isRepeat) { /* stay */ } else nextTrack();
+      return;
+    }
+    updateProgress();
+  }, 500);
+}
+
+function stopProgress() {
+  if (progressTimer) clearInterval(progressTimer);
+}
+
+function updateProgress() {
+  const track = tracks[currentTrackIdx];
+  const secs = Math.floor((progress / 100) * track.duration);
+  document.getElementById('cur-time').textContent = formatTime(secs);
+  document.getElementById('progress-fill').style.width = progress + '%';
+  document.getElementById('progress-thumb').style.right = (100 - progress) + '%';
+  document.getElementById('progress-thumb').style.right = 'auto';
+  document.getElementById('progress-thumb').style.left = 'calc(' + progress + '% - 6px)';
+}
+
+function formatTime(s) {
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+
+// ─── TOPBAR SCROLL ────────────────────────────────────────────────────────────
+document.getElementById('main-scroll').addEventListener('scroll', function() {
+  document.getElementById('topbar').classList.toggle('scrolled', this.scrollTop > 40);
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderSidebarPlaylists();
+showHome();
+playTrack(0);
+isPlaying = false;
+updatePlayButton();
+stopProgress();
+</script>
+</body>
+</html>
